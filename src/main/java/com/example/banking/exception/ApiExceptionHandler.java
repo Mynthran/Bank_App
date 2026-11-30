@@ -4,6 +4,7 @@ import java.util.Map;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.*;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -39,6 +40,11 @@ public class ApiExceptionHandler {
 	@ExceptionHandler(CustomerNotActiveException.class)
 	public ResponseEntity<Map<String, String>> customerNotActive(CustomerNotActiveException e) {
 		return error(HttpStatus.UNPROCESSABLE_CONTENT, "CUSTOMER_NOT_ACTIVE", e.getMessage());
+	}
+	
+	@ExceptionHandler(HttpMessageNotReadableException.class)
+	public ResponseEntity<Map<String, String>> handleInvalidRequest(HttpMessageNotReadableException e) {
+		return error(HttpStatus.BAD_REQUEST, "INVALID_REQUEST_BODY", "Invalid request body or unsupported field type");
 	}
 
 	private ResponseEntity<Map<String, String>> error(HttpStatusCode status, String code, String msg) {
